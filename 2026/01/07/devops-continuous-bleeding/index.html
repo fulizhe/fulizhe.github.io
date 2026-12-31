@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1"><title>困境 - 持续流血的团队状态 | 夫礼者Home</title><noscript>开启JavaScript才能访问本站哦~</noscript><link rel="icon" href="/img/pwa/favicon.png"><!-- index.css--><link rel="stylesheet" href="/css/index.css?v=2.1.13"><!-- inject head--><link rel="canonical" href="https://fulizhe.github.io/2026/01/07/devops-continuous-bleeding/"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.1/css/all.min.css"><!-- aplayer--><!-- swiper--><!-- fancybox ui--><!-- katex--><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><!-- Open Graph--><meta name="description" content="本文总结（点击展开） 点击展开本文总结 正式项目文档里写着「阅读者请自行百度」，近 10 人的研发团队只支撑 3 个常规项目就喊人手不足；上了禅道之后，需求还是不拆分，建一锅跨月度的长任务，月底再人工拉 Excel 算工作量。这就是我说的团队「持续流血」。 不是缺人手，是没底线：把产品当短期项目"><!-- pwa--><meta name="apple-mobile-web-app-capable" content="夫礼者Home"><meta name="theme-color" content="var(--efu-main)"><meta name="apple-mobile-web-app-status-bar-style" content="var(--efu-main)"><link rel="bookmark" href="/img/pwa/favicon.png"><link rel="apple-touch-icon" href="/img/pwa/favicon.png" sizes="180x180"><script>console.log(' %c Solitude %c ' + '2.1.13' + ' %c https://github.com/everfu/hexo-theme-solitude',
+    'background:#35495e ; padding: 1px; border-radius: 3px 0 0 3px;  color: #fff',
+    'background:#ff9a9a ; padding: 1px; border-radius: 0 3px 3px 0;  color: #fff',
+    'background:unset ; padding: 1px; border-radius: 0 3px 3px 0;  color: #fff')
+</script><script src="https://cdn.bootcdn.net/ajax/libs/pace/1.2.4/pace.min.js"></script><!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSE7WE78H9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-ZSE7WE78H9');
+</script>    
+<script>(()=>{
+        const saveToLocal = {
+            set: function setWithExpiry(key, value, ttl) {
+                if (ttl === 0)
+                    return
+                const now = new Date()
+                const expiryDay = ttl * 86400000
+                const item = {
+                    value: value,
+                    expiry: now.getTime() + expiryDay
+                }
+                localStorage.setItem(key, JSON.stringify(item))
+            },
+            get: function getWithExpiry(key) {
+                const itemStr = localStorage.getItem(key)
+
+                if (!itemStr) {
+                    return undefined
+                }
+                const item = JSON.parse(itemStr)
+                const now = new Date()
+
+                if (now.getTime() > item.expiry) {
+                    localStorage.removeItem(key)
+                    return undefined
+                }
+                return item.value
+            }
+        };
+        window.utils = {
+            saveToLocal: saveToLocal,
+            getCSS: (url, id = false) => new Promise((resolve, reject) => {
+              const link = document.createElement('link')
+              link.rel = 'stylesheet'
+              link.href = url
+              if (id) link.id = id
+              link.onerror = reject
+              link.onload = link.onreadystatechange = function() {
+                const loadState = this.readyState
+                if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+                link.onload = link.onreadystatechange = null
+                resolve()
+              }
+              document.head.appendChild(link)
+            }),
+            getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+              const script = document.createElement('script')
+              script.src = url
+              script.async = true
+              script.onerror = reject
+              script.onload = script.onreadystatechange = function() {
+                const loadState = this.readyState
+                if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+                script.onload = script.onreadystatechange = null
+                resolve()
+              }
+
+              Object.keys(attr).forEach(key => {
+                script.setAttribute(key, attr[key])
+              })
+
+              document.head.appendChild(script)
+            }),
+            addGlobalFn: (key, fn, name = false, parent = window) => {
+                const globalFn = parent.globalFn || {}
+                const keyObj = globalFn[key] || {}
+
+                if (name && keyObj[name]) return
+
+                name = name || Object.keys(keyObj).length
+                keyObj[name] = fn
+                globalFn[key] = keyObj
+                parent.globalFn = globalFn
+            },
+            addEventListenerPjax: (ele, event, fn, option = false) => {
+              ele.addEventListener(event, fn, option)
+              utils.addGlobalFn('pjax', () => {
+                  ele.removeEventListener(event, fn, option)
+              })
+          },
+        }
+    })()</script><!-- theme--><script>initTheme = () => {
+    let isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
+    const cachedMode = utils.saveToLocal.get('theme');
+    if (cachedMode === undefined) {
+        const nowMode =
+            isDarkMode ? 'dark' : 'light'
+        document.documentElement.setAttribute('data-theme', nowMode);
+    } else {
+        document.documentElement.setAttribute('data-theme', cachedMode);
+    }
+    typeof rm === 'object' && rm.mode(cachedMode === 'dark' && isDarkMode)
+}
+initTheme()</script><!-- global head--><script>const GLOBAL_CONFIG = {
+    root: '/',
+    algolia: undefined,
+    localsearch: {"preload":false,"path":"/search.xml"},
+    runtime: '2023-04-20 00:00:00',
+    lazyload: {
+        enable: false,
+        error: '/img/error_load.avif'
+    },
+    copyright: false,
+    highlight: {"limit":200,"expand":true,"copy":true,"syntax":"highlight.js"},
+    randomlink: false,
+    lang: {"theme":{"dark":"已切换至深色模式","light":"已切换至浅色模式"},"copy":{"success":"复制成功","error":"复制失败"},"backtop":"返回顶部","time":{"day":"天前","hour":"小时前","just":"刚刚","min":"分钟前","month":"个月前"},"day":" 天","f12":"开发者模式已打开，请遵循GPL协议。","totalk":"无需删除空行，直接输入评论即可","search":{"empty":"找不到你查询的内容：${query}","hit":"找到 ${hits} 条结果，用时 ${time} 毫秒","placeholder":"输入关键词快速查找","count":"共 <b>${count}</b> 条结果。","loading":"搜索中..."}},
+    aside: {
+        sayhello: {
+            morning: "✨ 早上好，新的一天开始了",
+            noon: "🍲 午餐时间",
+            afternoon: "🌞 下午好",
+            night: "早点休息",
+            goodnight: "晚安 😴",
+        },
+        sayhello2: [],
+        sayhello3: {
+            prefix: '好久不见，',
+            back: '欢迎再次回来，',
+        },
+    },
+    covercolor: {
+        enable: false
+    },
+    comment: false,
+    lightbox: 'null',
+    post_ai: false,
+    right_menu: false,
+    translate: {"translateDelay":0,"defaultEncoding":2},
+    lure: false,
+    expire: false,
+};</script><!-- page-config head--><script id="config-diff">var PAGE_CONFIG = {
+    is_post: true,
+    is_page: false,
+    is_home: false,
+    page: '',
+    toc: true,
+    comment: false,
+    ai_text: false,
+    color: false,
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body id="body"><!-- universe--><!-- background img--><!-- loading--><div id="loading-box" onclick="preloader.endLoading();" style="zoom:1"><div class="loading-bg"><img class="loading-img nolazyload" src="/images/sicp_cover_english.jpg" alt="loading image"></div></div><script>const preloader = {
+    isLoaded: false,
+    endLoading: () => {
+        if (!preloader.isLoaded) {
+            document.getElementById('loading-box').classList.add('loaded');
+            preloader.isLoaded = true;
+            preloader.togglePaceDone();
+        }
+    },
+    initLoading: () => {
+        document.getElementById('loading-box').classList.remove('loaded');
+        preloader.isLoaded = false;
+        preloader.togglePaceDone();
+    },
+    togglePaceDone: () => {
+        document.getElementById('body').className = preloader.isLoaded ? 'pace-done' : '';
+    }
+}
+
+window.addEventListener('load', () => {
+    preloader.endLoading();
+});
+
+window.addEventListener('pjax:send', () => {
+    preloader.initLoading();
+});
+
+document.addEventListener('pjax:complete', () => {
+    preloader.endLoading();
+});
+
+setTimeout(() => {
+    preloader.endLoading();
+}, 5000);</script><!-- console--><!-- sidebar--><div id="sidebar" style="zoom: 1;"><div id="menu-mask" style="display: none;"></div><div id="sidebar-menus"><div class="site-data"><div class="data-item is-center"><div class="data-item-link"><a href="/archives/"><div class="headline">文章</div><div class="length-num">190</div></a></div></div><div class="data-item is-center"><div class="data-item-link"><a href="/categories/"><div class="headline">分类</div><div class="length-num">29</div></a></div></div><div class="data-item is-center"><div class="data-item-link"><a href="/tags/"><div class="headline">标签</div><div class="length-num">193</div></a></div></div></div><span class="sidebar-menu-item-title">功能</span><div class="sidebar-menu-item"><span class="darkmode_switchbutton menu-child" onclick="sco.switchDarkMode()"><i class="solitude fa-solid fa-circle-half-stroke"></i><span>显示模式</span></span></div><div class="back-menu-list-groups"><div class="back-menu-list-group"><div class="back-menu-list-title">project</div><div class="back-menu-list"><a class="back-menu-item" href="/curriculumVitae" title="个人简历"><img class="nolazyload back-menu-item-icon" src="/images/sicp_cover_english.jpg" alt="个人简历"><span class="back-menu-item-text">个人简历</span></a></div></div></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><span>首页</span></a></div></div><span class="sidebar-menu-item-title">标签</span><div class="card-widget card-tags card-archives card-webinfo card-allinfo"><div class="card-tag-cloud"><a href="/tags/%E5%B9%B4%E7%BB%88%E6%80%BB%E7%BB%93/">年终总结<sup>1</sup></a><a href="/tags/2024/">2024<sup>1</sup></a><a href="/tags/%E5%8F%8D%E6%80%9D/">反思<sup>8</sup></a><a href="/tags/thirty-five/">thirty-five<sup>5</sup></a><a href="/tags/AI%E6%B6%A6%E8%89%B2/">AI润色<sup>4</sup></a><a href="/tags/Technical-team/">Technical team<sup>5</sup></a><a href="/tags/devops/">devops<sup>19</sup></a><a href="/tags/AI%E6%97%B6%E4%BB%A3/">AI时代<sup>2</sup></a><a href="/tags/%E4%B8%BB%E8%A7%82%E8%83%BD%E5%8A%A8%E6%80%A7/">主观能动性<sup>1</sup></a><a href="/tags/%E8%81%8C%E5%9C%BA%E8%A7%82%E5%AF%9F/">职场观察<sup>12</sup></a><a href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/">个人成长<sup>6</sup></a><a href="/tags/AI-%E5%B7%A5%E7%A8%8B/">AI 工程<sup>4</sup></a><a href="/tags/%E5%A4%8D%E5%88%A9%E5%B7%A5%E7%A8%8B/">复利工程<sup>2</sup></a><a href="/tags/%E5%BE%AA%E7%8E%AF%E5%B7%A5%E7%A8%8B/">循环工程<sup>1</sup></a><a href="/tags/%E4%BF%A1%E6%81%AF%E6%B5%81/">信息流<sup>2</sup></a><a href="/tags/AI/">AI<sup>17</sup></a><a href="/tags/%E8%AE%A4%E7%9F%A5%E6%80%A0%E6%83%B0/">认知怠惰<sup>1</sup></a><a href="/tags/%E6%8A%80%E6%9C%AF%E5%B9%B3%E6%9D%83/">技术平权<sup>1</sup></a><a href="/tags/%E6%8A%80%E6%9C%AF%E6%80%9D%E8%80%83/">技术思考<sup>6</sup></a><a href="/tags/%E9%9A%8F%E7%AC%94/">随笔<sup>13</sup></a><a href="/tags/%E5%A5%BD%E5%A5%87%E5%BF%83/">好奇心<sup>1</sup></a><a href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能<sup>1</sup></a><a href="/tags/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B/">软件工程<sup>14</sup></a><a href="/tags/%E8%A1%8C%E4%B8%9A%E8%A7%82%E5%AF%9F/">行业观察<sup>4</sup></a><a href="/tags/%E8%81%8C%E5%9C%BA%E6%B1%82%E7%94%9F/">职场求生<sup>1</sup></a><a href="/tags/%E8%81%8C%E5%9C%BA%E6%80%9D%E8%80%83/">职场思考<sup>3</sup></a><a href="/tags/%E8%AE%A4%E7%9F%A5%E8%A7%89%E9%86%92/">认知觉醒<sup>5</sup></a><a href="/tags/%E8%A3%81%E5%91%98/">裁员<sup>1</sup></a><a href="/tags/%E8%81%8C%E8%83%BD%E5%90%88%E5%B9%B6/">职能合并<sup>1</sup></a><a href="/tags/%E7%94%9F%E5%AD%98%E7%AD%96%E7%95%A5/">生存策略<sup>1</sup></a><a href="/tags/%E7%BC%96%E7%A0%81%E5%8A%A9%E6%89%8B/">编码助手<sup>1</sup></a><a href="/tags/Grok/">Grok<sup>1</sup></a><a href="/tags/Cursor/">Cursor<sup>3</sup></a><a href="/tags/Jenkins/">Jenkins<sup>1</sup></a><a href="/tags/%E5%A4%8D%E7%9B%98/">复盘<sup>4</sup></a><a href="/tags/CI-CD/">CI/CD<sup>6</sup></a><a href="/tags/Bug-%E5%A4%8D%E7%9B%98/">Bug 复盘<sup>1</sup></a><a href="/tags/%E9%9A%90%E6%80%A7%E7%9F%A5%E8%AF%86/">隐性知识<sup>1</sup></a><a href="/tags/AI%E8%83%BD%E5%8A%9B%E8%BE%B9%E7%95%8C/">AI能力边界<sup>1</sup></a><a href="/tags/%E4%B8%AA%E4%BA%BA%E5%8F%8D%E6%80%9D/">个人反思<sup>16</sup></a><a href="/tags/%E8%AF%BB%E4%B9%A6%E6%84%9F%E6%82%9F/">读书感悟<sup>2</sup></a><a href="/tags/%E9%87%8D%E6%9E%84/">重构<sup>1</sup></a><a href="/tags/legacy-code/">legacy code<sup>1</sup></a><a href="/tags/%E6%B5%8B%E8%AF%95/">测试<sup>1</sup></a><a href="/tags/%E5%8F%8D%E9%A6%88%E7%8E%AF/">反馈环<sup>1</sup></a><a href="/tags/%E9%98%85%E8%AF%BB/">阅读<sup>4</sup></a><a href="/tags/SDD/">SDD<sup>1</sup></a><a href="/tags/%E8%A7%84%E8%8C%83%E9%A9%B1%E5%8A%A8%E5%BC%80%E5%8F%91/">规范驱动开发<sup>1</sup></a><a href="/tags/%E9%AA%91%E8%A1%8C/">骑行<sup>4</sup></a><a href="/tags/%E6%AD%A6%E6%B1%89/">武汉<sup>4</sup></a><a href="/tags/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7/">可观测性<sup>26</sup></a><a href="/tags/%E7%BB%84%E7%BB%87%E8%A1%8C%E4%B8%BA/">组织行为<sup>23</sup></a><a href="/tags/%E5%BF%AB%E9%80%9F%E5%8F%8D%E9%A6%88/">快速反馈<sup>3</sup></a><a href="/tags/%E6%9E%81%E7%AE%80%E7%9B%91%E6%8E%A7/">极简监控<sup>5</sup></a><a href="/tags/%E8%81%8C%E5%9C%BA%E5%8F%8D%E6%80%9D/">职场反思<sup>16</sup></a><a href="/tags/%E6%95%88%E7%8E%87%E9%99%B7%E9%98%B1/">效率陷阱<sup>1</sup></a><a href="/tags/%E9%80%86%E5%90%91%E6%B7%98%E6%B1%B0/">逆向淘汰<sup>2</sup></a><a href="/tags/%E7%B3%BB%E7%BB%9F%E6%80%9D%E8%80%83/">系统思考<sup>3</sup></a><a href="/tags/%E7%A0%94%E5%8F%91%E6%95%88%E8%83%BD/">研发效能<sup>39</sup></a><a href="/tags/%E5%9B%A2%E9%98%9F%E7%AE%A1%E7%90%86/">团队管理<sup>37</sup></a><a href="/tags/%E7%BB%84%E7%BB%87%E8%A1%8C%E4%B8%BA%E5%AD%A6/">组织行为学<sup>35</sup></a><a href="/tags/%E7%A0%94%E5%8F%91%E7%AE%A1%E7%90%86/">研发管理<sup>4</sup></a><a href="/tags/%E5%B7%A5%E7%A8%8B%E5%B8%88%E6%96%87%E5%8C%96/">工程师文化<sup>2</sup></a><a href="/tags/%E5%90%91%E4%B8%8A%E7%AE%A1%E7%90%86/">向上管理<sup>7</sup></a><a href="/tags/%E8%BE%B9%E7%95%8C%E6%84%8F%E8%AF%86/">边界意识<sup>4</sup></a><a href="/tags/%E5%BC%80%E5%8F%91%E8%80%85%E4%BD%93%E9%AA%8C-DevEx/">开发者体验 (DevEx)<sup>1</sup></a><a href="/tags/%E8%AE%A4%E7%9F%A5%E8%B4%9F%E8%8D%B7/">认知负荷<sup>2</sup></a><a href="/tags/friction-reduction/">friction-reduction<sup>14</sup></a><a href="/tags/DevOps/">DevOps<sup>10</sup></a><a href="/tags/%E5%9B%A2%E9%98%9F%E6%B2%BB%E7%90%86/">团队治理<sup>3</sup></a><a href="/tags/%E6%B5%8B%E8%AF%95%E5%B7%A6%E7%A7%BB/">测试左移<sup>5</sup></a><a href="/tags/%E7%A6%85%E9%81%93/">禅道<sup>3</sup></a><a href="/tags/%E8%B4%A8%E9%87%8F%E4%BF%9D%E9%9A%9C/">质量保障<sup>1</sup></a><a href="/tags/%E4%BB%B7%E5%80%BC%E4%BA%A4%E4%BB%98/">价值交付<sup>2</sup></a><a href="/tags/think/">think<sup>2</sup></a><a href="/tags/%E4%BD%93%E5%88%B6/">体制<sup>1</sup></a><a href="/tags/%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD/">基础设施<sup>1</sup></a><a href="/tags/%E6%96%B9%E6%B3%95%E8%AE%BA/">方法论<sup>13</sup></a><a href="/tags/%E8%81%8C%E8%B4%A3%E8%BE%B9%E7%95%8C/">职责边界<sup>2</sup></a><a href="/tags/%E5%86%B3%E7%AD%96/">决策<sup>1</sup></a><a href="/tags/%E8%AE%A4%E7%9F%A5%E9%87%8D%E6%9E%84/">认知重构<sup>7</sup></a><a href="/tags/%E6%88%90%E6%9C%AC%E7%BB%93%E6%9E%84/">成本结构<sup>1</sup></a><a href="/tags/B-MAP/">B=MAP<sup>2</sup></a><a href="/tags/%E5%8F%8D%E9%A6%88%E5%9B%9E%E8%B7%AF/">反馈回路<sup>3</sup></a><a href="/tags/%E8%87%AA%E7%94%A8%E6%89%8B%E5%86%8C/">自用手册<sup>1</sup></a><a href="/tags/%E5%9B%A2%E9%98%9F/">团队<sup>2</sup></a><a href="/tags/%E5%B7%A5%E7%A8%8B%E7%B4%A0%E5%85%BB/">工程素养<sup>2</sup></a><a href="/tags/%E8%81%8C%E4%B8%9A%E5%8F%91%E5%B1%95/">职业发展<sup>2</sup></a><a href="/tags/%E6%95%88%E8%83%BD%E4%BC%98%E5%8C%96/">效能优化<sup>1</sup></a><a href="/tags/%E7%A0%B4%E5%86%B0/">破冰<sup>1</sup></a><a href="/tags/%E6%95%91%E4%B8%96%E4%B8%BB%E6%83%85%E8%8A%82/">救世主情节<sup>1</sup></a><a href="/tags/%E7%BB%84%E7%BB%87%E7%97%85%E7%90%86%E5%AD%A6/">组织病理学<sup>2</sup></a><a href="/tags/%E8%AE%A4%E7%9F%A5%E6%96%AD%E5%A5%B6/">认知断奶<sup>1</sup></a><a href="/tags/%E7%B3%BB%E7%BB%9F%E9%9A%94%E7%A6%BB/">系统隔离<sup>1</sup></a><a href="/tags/%E8%81%8C%E5%9C%BA%E5%BF%83%E7%90%86/">职场心理<sup>4</sup></a><a href="/tags/%E6%B5%81%E7%A8%8B%E6%B2%BB%E7%90%86/">流程治理<sup>2</sup></a><a href="/tags/%E8%AF%9D%E8%AF%AD%E6%9D%83/">话语权<sup>1</sup></a><a href="/tags/%E8%AE%A4%E7%9F%A5%E6%83%B0%E6%80%A7/">认知惰性<sup>1</sup></a><a href="/tags/%E8%BE%BE%E5%85%8B%E6%95%88%E5%BA%94/">达克效应<sup>1</sup></a><a href="/tags/%E5%BD%BC%E5%BE%97%E5%8E%9F%E7%90%86/">彼得原理<sup>1</sup></a><a href="/tags/%E7%BB%84%E7%BB%87%E6%9E%B6%E6%9E%84/">组织架构<sup>1</sup></a><a href="/tags/%E5%90%90%E6%A7%BD/">吐槽<sup>1</sup></a><a href="/tags/%E6%95%8F%E6%8D%B7%E5%BC%80%E5%8F%91/">敏捷开发<sup>1</sup></a><a href="/tags/%E7%9F%A5%E8%AF%86%E7%AE%A1%E7%90%86/">知识管理<sup>2</sup></a><a href="/tags/%E4%BF%A1%E6%81%AF%E6%91%A9%E6%93%A6/">信息摩擦<sup>1</sup></a><a href="/tags/%E6%BF%80%E5%8A%B1%E9%94%99%E9%85%8D/">激励错配<sup>1</sup></a><a href="/tags/%E5%85%AC%E5%85%B1%E7%89%A9%E5%93%81/">公共物品<sup>1</sup></a><a href="/tags/%E5%8F%98%E9%9D%A9%E7%AE%A1%E7%90%86/">变革管理<sup>4</sup></a><a href="/tags/%E5%8D%95%E4%BD%93%E5%BA%94%E7%94%A8/">单体应用<sup>1</sup></a><a href="/tags/%E6%95%88%E7%8E%87/">效率<sup>8</sup></a><a href="/tags/%E4%BF%A1%E6%81%AF%E7%BB%93%E6%9E%84/">信息结构<sup>1</sup></a><a href="/tags/%E8%87%AA%E4%B8%8B%E8%80%8C%E4%B8%8A/">自下而上<sup>2</sup></a><a href="/tags/%E6%97%A0%E6%9D%83%E5%8A%9B%E6%94%B9%E9%80%A0/">无权力改造<sup>1</sup></a><a href="/tags/%E6%8E%A8%E8%AF%BF/">推诿<sup>1</sup></a><a href="/tags/%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">性能调优<sup>1</sup></a><a href="/tags/%E8%96%AA%E9%85%AC/">薪酬<sup>1</sup></a><a href="/tags/%E6%9E%B6%E6%9E%84%E6%80%9D%E8%80%83/">架构思考<sup>2</sup></a><a href="/tags/%E6%8A%80%E6%9C%AF%E5%80%BA/">技术债<sup>3</sup></a><a href="/tags/%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86/">项目管理<sup>1</sup></a><a href="/tags/%E6%B5%81%E7%A8%8B%E9%87%8D%E6%9E%84/">流程重构<sup>1</sup></a><a href="/tags/%E8%B7%A8%E9%83%A8%E9%97%A8%E5%8D%8F%E4%BD%9C/">跨部门协作<sup>3</sup></a><a href="/tags/%E8%81%8C%E5%9C%BA%E7%A0%B4%E5%B1%80/">职场破局<sup>1</sup></a><a href="/tags/%E7%BB%84%E7%BB%87%E7%AE%A1%E7%90%86/">组织管理<sup>1</sup></a><a href="/tags/%E5%B7%A5%E7%A8%8B%E6%96%87%E5%8C%96/">工程文化<sup>1</sup></a><a href="/tags/%E5%B7%A5%E7%A8%8B%E5%B8%88%E6%80%9D%E7%BB%B4/">工程师思维<sup>1</sup></a><a href="/tags/%E8%B4%A8%E9%87%8F%E9%97%A8%E7%A6%81/">质量门禁<sup>1</sup></a><a href="/tags/%E7%83%9F%E5%9B%B1%E5%8F%A3/">烟囱口<sup>1</sup></a><a href="/tags/observability/">observability<sup>1</sup></a><a href="/tags/skywalking/">skywalking<sup>1</sup></a><a href="/tags/%E4%BC%81%E4%B8%9A%E6%96%87%E5%8C%96/">企业文化<sup>1</sup></a><a href="/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/">架构设计<sup>3</sup></a><a href="/tags/%E4%BA%91%E5%8E%9F%E7%94%9F/">云原生<sup>1</sup></a><a href="/tags/%E6%8A%80%E6%9C%AF%E7%AE%A1%E7%90%86/">技术管理<sup>2</sup></a><a href="/tags/%E9%BB%84%E9%A1%B5/">黄页<sup>1</sup></a><a href="/tags/%E5%9B%A2%E9%98%9F%E6%95%88%E8%83%BD/">团队效能<sup>1</sup></a><a href="/tags/%E8%AE%A4%E7%9F%A5%E7%A7%91%E5%AD%A6/">认知科学<sup>3</sup></a><a href="/tags/%E8%BE%B9%E7%95%8C/">边界<sup>1</sup></a><a href="/tags/%E4%BB%A3%E7%A0%81%E8%B4%A8%E9%87%8F/">代码质量<sup>1</sup></a><a href="/tags/%E6%8B%92%E7%BB%9D%E6%94%B6%E6%95%9B/">拒绝收敛<sup>1</sup></a><a href="/tags/Spring/">Spring<sup>1</sup></a><a href="/tags/%E6%8E%A7%E5%88%B6%E5%8F%8D%E8%BD%AC/">控制反转<sup>1</sup></a><a href="/tags/Hexo/">Hexo<sup>2</sup></a><a href="/tags/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/">博客搭建<sup>1</sup></a><a href="/tags/%E8%80%83%E8%AF%95/">考试<sup>4</sup></a><a href="/tags/%E5%86%B7%E5%90%AF%E5%8A%A8/">冷启动<sup>1</sup></a><a href="/tags/%E5%BF%83%E7%90%86%E4%BB%A3%E5%81%BF/">心理代偿<sup>1</sup></a><a href="/tags/%E4%B8%AA%E4%BA%BA%E6%95%88%E8%83%BD/">个人效能<sup>1</sup></a><a href="/tags/%E5%AD%98%E5%9C%A8%E4%B8%BB%E4%B9%89/">存在主义<sup>1</sup></a><a href="/tags/%E6%8A%80%E8%83%BD/">技能<sup>1</sup></a><a href="/tags/%E8%81%8C%E5%9C%BA/">职场<sup>3</sup></a><a href="/tags/%E6%B7%B1%E5%BA%A6%E6%80%9D%E8%80%83/">深度思考<sup>1</sup></a><a href="/tags/%E8%AE%A4%E7%9F%A5%E5%8D%87%E7%BA%A7/">认知升级<sup>2</sup></a><a href="/tags/%E8%81%8C%E4%B8%9A%E7%94%9F%E6%B6%AF/">职业生涯<sup>1</sup></a><a href="/tags/%E5%A4%8D%E5%88%A9/">复利<sup>1</sup></a><a href="/tags/%E8%AE%A4%E7%9F%A5/">认知<sup>1</sup></a><a href="/tags/%E9%95%BF%E6%9C%9F%E4%B8%BB%E4%B9%89/">长期主义<sup>1</sup></a><a href="/tags/%E5%88%9B%E9%80%A0%E5%8A%9B/">创造力<sup>1</sup></a><a href="/tags/%E5%85%83%E8%AE%A4%E7%9F%A5/">元认知<sup>1</sup></a><a href="/tags/%E7%A0%B4%E5%B1%80%E6%80%9D%E7%BB%B4/">破局思维<sup>1</sup></a><a href="/tags/%E6%B3%A8%E6%84%8F%E5%8A%9B/">注意力<sup>1</sup></a><a href="/tags/%E7%8E%AF%E5%A2%83%E9%87%8D%E5%A1%91/">环境重塑<sup>2</sup></a><a href="/tags/%E5%B8%A6%E5%AE%BD/">带宽<sup>1</sup></a><a href="/tags/%E5%9B%9B%E5%8D%81%E5%B2%81/">四十岁<sup>1</sup></a><a href="/tags/%E6%95%99%E8%82%B2%E8%A7%82/">教育观<sup>1</sup></a><a href="/tags/%E5%A4%B1%E8%B4%A5%E6%96%B9%E6%B3%95%E8%AE%BA/">失败方法论<sup>1</sup></a><a href="/tags/%E8%87%AA%E6%88%91%E6%95%99%E8%82%B2/">自我教育<sup>2</sup></a><a href="/tags/AI%E4%B8%8E%E6%9C%AA%E6%9D%A5/">AI与未来<sup>1</sup></a><a href="/tags/%E8%81%8C%E4%B8%9A%E8%A7%84%E5%88%92/">职业规划<sup>1</sup></a><a href="/tags/forty/">forty<sup>5</sup></a><a href="/tags/%E4%B8%93%E6%B3%A8/">专注<sup>2</sup></a><a href="/tags/WLB/">WLB<sup>2</sup></a><a href="/tags/%E4%B9%A0%E6%83%AF/">习惯<sup>6</sup></a><a href="/tags/%E8%A1%8C%E4%B8%BA%E8%AE%BE%E8%AE%A1/">行为设计<sup>1</sup></a><a href="/tags/%E8%87%AA%E6%88%91%E6%88%90%E9%95%BF/">自我成长<sup>3</sup></a><a href="/tags/%E5%AD%A6%E4%B9%A0%E7%AD%96%E7%95%A5/">学习策略<sup>1</sup></a><a href="/tags/%E7%BB%8F%E9%AA%8C%E5%A4%8D%E5%88%A9/">经验复利<sup>1</sup></a><a href="/tags/%E5%8D%8A%E9%80%94%E8%80%8C%E5%BA%9F/">半途而废<sup>1</sup></a><a href="/tags/%E9%95%BF%E6%97%B6%E8%AE%B0%E5%BF%86/">长时记忆<sup>1</sup></a><a href="/tags/%E7%83%AD%E7%88%B1/">热爱<sup>1</sup></a><a href="/tags/%E5%9B%9E%E8%B7%AF/">回路<sup>1</sup></a><a href="/tags/%E6%80%9D%E8%80%83/">思考<sup>1</sup></a><a href="/tags/%E8%B4%A2%E5%AF%8C%E9%80%BB%E8%BE%91/">财富逻辑<sup>1</sup></a><a href="/tags/%E5%BF%83%E7%90%86%E5%AD%A6/">心理学<sup>1</sup></a><a href="/tags/%E7%A8%80%E7%BC%BA%E5%BF%83%E6%80%81/">稀缺心态<sup>1</sup></a><a href="/tags/%E8%A1%8C%E4%B8%BA%E5%BF%83%E7%90%86%E5%AD%A6/">行为心理学<sup>1</sup></a><a href="/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/">系统设计<sup>1</sup></a><a href="/tags/%E7%94%9F%E6%B4%BB%E5%93%B2%E5%AD%A6/">生活哲学<sup>1</sup></a><a href="/tags/%E9%98%85%E8%AF%BB%E6%84%8F%E4%B9%89/">阅读意义<sup>1</sup></a><a href="/tags/%E7%8B%AC%E7%AB%8B%E6%8E%A2%E7%B4%A2/">独立探索<sup>1</sup></a><a href="/tags/%E4%B8%AA%E4%BA%BA%E9%80%89%E6%8B%A9/">个人选择<sup>1</sup></a><a href="/tags/%E5%8F%8D%E8%84%86%E5%BC%B1/">反脆弱<sup>1</sup></a><a href="/tags/%E9%9A%8F%E7%AC%94%E4%B8%8E%E6%80%9D%E8%80%83/">随笔与思考<sup>1</sup></a><a href="/tags/%E7%90%86%E8%B4%A2/">理财<sup>1</sup></a></div></div></div></div><!-- keyboard--><!-- righhtside--><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav class="show" id="nav"><div id="nav-group"><div id="blog_name"><div class="back-home-button" tabindex="-1"><i class="back-home-button-icon solitude fas fa-bars-progress"></i><div class="back-menu-list-groups"><div class="back-menu-list-group"><div class="back-menu-list-title">project</div><div class="back-menu-list"><a class="back-menu-item" href="/curriculumVitae" title="个人简历"><img class="nolazyload back-menu-item-icon" src="/images/sicp_cover_english.jpg" alt="个人简历"><span class="back-menu-item-text">个人简历</span></a></div></div></div></div><a id="site-name" href="/" title="返回博客主页"><span class="title">夫礼者小屋</span><i class="solitude fa-solid fa-home"></i></a></div><div id="page-name-mask"><div id="page-name"><a id="page-name-text" onclick="sco.toTop()">困境 - 持续流血的团队状态</a></div></div><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><span>首页</span></a></div></div></div><div id="nav-left"></div><div id="nav-right"><div class="nav-button" id="search-button"><a class="site-page social-icon search" href="javascript:void(0);" title="搜索"><i class="solitude fa-solid fa-magnifying-glass"></i></a></div><div class="nav-button" id="nav-totop" onclick="sco.toTop()"><a class="totopbtn"><i class="solitude fa-solid fa-arrow-up"></i><span id="percent">0</span></a></div><div id="toggle-menu"><a class="site-page"><i class="solitude fa-solid fa-bars"></i></a></div></div></div></nav><div class="coverdiv" id="coverdiv"><img class="nolazyload" id="post-cover" src="/2026/01/07/devops-continuous-bleeding/cover.png" alt="困境 - 持续流血的团队状态"></div><div id="post-info"><div id="post-firstinfo"><div class="meta-firstline"><a class="post-meta-original" title="该文章为原创文章，注意版权协议">原创</a><span class="post-meta-categories"><a class="post-meta-categories" href="/categories/devops/">devops</a></span><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Technical-team/"><span class="tags-name tags-punctuation"><i class="solitude fa-solid fa-hashtag"></i>Technical team</span></a><a class="post-meta__tags" href="/tags/devops/"><span class="tags-name tags-punctuation"><i class="solitude fa-solid fa-hashtag"></i>devops</span></a></div></div></div></div><h1 class="post-title">困境 - 持续流血的团队状态</h1><div id="post-meta"><div class="meta-secondline"><span class="post-meta-date" title="发布于 2026-01-07 15:34:03"><i class="post-meta-icon solitude fas fa-calendar-days"></i><time datetime="2026-01-07T07:34:03.000Z">2026-01-07T07:34:03.000Z</time></span><span class="post-meta-date" title="最后更新于 2026-12-31 20:59:42"><i class="post-meta-icon solitude fa-solid fa-arrows-rotate"></i><time datetime="2026-12-31T12:59:42.889Z">2026-12-31T12:59:42.889Z</time></span><span class="post-meta-position" title="作者IP归属地为China"><i class="post-meta-icon solitude fas fa-location-dot"></i><span>China</span></span><a class="post-meta-pv" href="/2026/01/07/devops-continuous-bleeding/" title="文章热度"><i class="post-meta-icon solitude fa-solid fa-fire-flame-curved"></i></a></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section></header><main class="layout" id="content-inner"><div id="post"><article class="post-content article-container"><h2 id="本文总结（点击展开）"><a href="#本文总结（点击展开）" class="headerlink" title="本文总结（点击展开）"></a>本文总结（点击展开）</h2><details>
+<summary>点击展开本文总结</summary>
+
+<p>正式项目文档里写着「阅读者请自行百度」，近 10 人的研发团队只支撑 3 个常规项目就喊人手不足；上了禅道之后，需求还是不拆分，建一锅跨月度的长任务，月底再人工拉 Excel 算工作量。这就是我说的团队「持续流血」。</p>
+<ul>
+<li><strong>不是缺人手，是没底线</strong>：把产品当短期项目做，反复造《代码大全》《重构》里早就写明的反模式「方轮子」，系统越改越慢，最后拖成《人月神话》里的焦油坑。</li>
+<li><strong>工具遮不住旧习惯</strong>：不做好需求拆分，再好的管理软件也会被玩成手工台账，自己给自己制造「伪工作量」，还拿加班苦劳当成绩。</li>
+<li><strong>筛选永远大于培养</strong>：外行领导没有技术蓝图，也意识不到自己错了（达克效应）；拿执行层的工资去当保姆矫正每一步，最后只会把自己的心力耗干。</li>
+<li><strong>先看清组织选了谁</strong>：如果高层反复冲突后依然力保听话的直属领导，那继续讲「最佳实践」就没意义了，该算的是个人止损和撤退的账。</li>
+</ul>
+</details>
+
+<h2 id="思维导图（点击展开）"><a href="#思维导图（点击展开）" class="headerlink" title="思维导图（点击展开）"></a>思维导图（点击展开）</h2><details>
+<summary>点击展开思维导图</summary>
+
+<div class="mermaid">flowchart LR
+    A[&quot;持续流血的团队状态&quot;] --&gt; B[&quot;一、拿产品当项目做，方轮子越造越慢&quot;]
+    A --&gt; C[&quot;二、禅道都上了，还是玩出伪工作量&quot;]
+    A --&gt; D[&quot;三、筛选大于培养，别给外行当保姆&quot;]
+    A --&gt; E[&quot;四、高层看不见还是不想看？&quot;]
+
+    B --&gt; B1[&quot;反复重造反模式方轮子&quot;]
+    B --&gt; B2[&quot;短视项目化透支技术债&quot;]
+    B --&gt; B3[&quot;系统拖进《人月神话》焦油坑&quot;]
+
+    C --&gt; C1[&quot;文档写「自行百度」&quot;]
+    C --&gt; C2[&quot;10人撑3项目喊缺人&quot;]
+    C --&gt; C3[&quot;跨月长任务 + 月底手算 Excel&quot;]
+
+    D --&gt; D1[&quot;从零扫盲沟通成本极高&quot;]
+    D --&gt; D2[&quot;达克效应 + 缺乏技术指南针&quot;]
+    D --&gt; D3[&quot;Bozo Explosion 劣币驱逐良币&quot;]
+
+    E --&gt; E1[&quot;西瓜效应与黑盒心态&quot;]
+    E --&gt; E2[&quot;高层选听话而非选正确&quot;]
+    E --&gt; E3[&quot;最后一次测试与撤退计划&quot;]</div>
+
+</details>
+
+<h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>正式项目文档写到核心逻辑，直接留了一句：「阅读者请自行百度」。</p>
+<p>快十个人的研发团队，只支撑三个常规项目，天天喊人手不足、支撑不住，还跑去向总经理叫苦表功，结果被痛批一顿。后来为了看工作效能，规定所有需求和 Bug 统统上禅道，按月度追踪进度。结果呢？有人直接建跨好几个月的巨型任务，月底领导要报表时，再人工一条条盘点、拉 Excel 汇总。</p>
+<p>这种状态不会某一天突然炸出大事故，但它每天都在放血。系统越改越慢，人越来越忙，忙出来的全是自己制造的垃圾工作量。</p>
+<hr>
+<h2 id="一、-拿产品当项目做，方轮子越造越慢"><a href="#一、-拿产品当项目做，方轮子越造越慢" class="headerlink" title="一、 拿产品当项目做，方轮子越造越慢"></a>一、 拿产品当项目做，方轮子越造越慢</h2><p>打着产品研发的旗号，却连基本的软件工程常识都没有，是最让人绝望的事。</p>
+<p>设计模式、架构演进、代码规范，前人在书里、文章里、论坛上早就讲烂了。正常团队至少知道站在前人肩膀上避坑；流血的团队不是技术落后，是不知道自己不知道，还热衷于重新发明轮子——而且往往是方轮子。</p>
+<p>那些在《代码大全》或《重构》里明确作为反例展示的「反模式」，稍微有点架构经验的工程师看一眼都头皮发麻，他们却能一脸得意地当成创新。每一步都靠感觉决策，系统从第一行代码起就埋下了垮塌的伏笔。</p>
+<p>比基础差更要命的，是<strong>把产品当项目做</strong>。</p>
+<p>产品有生命周期，得考虑长期演进和可维护性；项目只有验收节点，最容易长出「只要现在能跑通，代码再烂也无所谓」的心态。所有决策只盯眼前两三个月，每次赶进度交付，都是在给系统加杠杆借高利贷。</p>
+<p>技术债是按复利滚的。模块耦合越绑越死，面条代码越叠越高，最后改一个小功能牵一发而动全身。等团队反应过来，整个系统已经沉进了《人月神话》里说的「焦油坑」。</p>
+<hr>
+<h2 id="二、-禅道都上了，还是玩出了“伪工作量”"><a href="#二、-禅道都上了，还是玩出了“伪工作量”" class="headerlink" title="二、 禅道都上了，还是玩出了“伪工作量”"></a>二、 禅道都上了，还是玩出了“伪工作量”</h2><p>低级决策一层层叠起来，直接结果就是行动越来越慢。荒诞的地方在于，团队内部根本不觉得这是低效，反而沉浸在一种「工作量饱和」的错觉里。</p>
+<p>系统越烂，查 Bug 和打补丁越耗时；工具链越缺，手工活越多。<strong>这些本该被工程能力消灭的损耗，全被包装成了加班和苦劳。</strong></p>
+<p>禅道这件事最典型。团队想用工具追踪个人效能，定了规矩：需求和 Bug 全上禅道，计划按月度做 Check。本来只要把旧习惯搬到线上，问题就藏不住了。</p>
+<table>
+<thead>
+<tr>
+<th align="left">环节</th>
+<th align="left">正常工程做法</th>
+<th align="left">现实里的反模式操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">起步计划（Plan）</td>
+<td align="left">拆细需求粒度，评估当月能做完的量</td>
+<td align="left">图省事，直接建跨好几个月的巨型任务</td>
+</tr>
+<tr>
+<td align="left">过程留痕</td>
+<td align="left">节点清晰，状态随进度更新</td>
+<td align="left">把线下的粗放习惯原封不动搬到线上</td>
+</tr>
+<tr>
+<td align="left">月度检查（Check）</td>
+<td align="left">禅道自动跑出当月效能报表</td>
+<td align="left">月底人工逐条盘点，再用 Excel 手动汇总</td>
+</tr>
+</tbody></table>
+<p>买了个全自动洗衣机，非要自己拿盆手洗完再扔进去做个样子。</p>
+<p>用手工统计的勤奋，掩盖拒绝拆需求的懒惰，最后还想拿耗费的时间去算绩效。我在人工记录里忍不住吐槽过一句：「这踏马属于自己给自己创造“工作量”吧？」工具只是把管理和执行的问题照得更亮，人如果不改，再好的流程也会被玩成数字游戏。</p>
+<hr>
+<h2 id="三、-筛选大于培养，别去给外行领导当保姆"><a href="#三、-筛选大于培养，别去给外行领导当保姆" class="headerlink" title="三、 筛选大于培养，别去给外行领导当保姆"></a>三、 筛选大于培养，别去给外行领导当保姆</h2><p>在这样的团队里推正确的做法，摩擦成本高到离谱。</p>
+<p>每次你想纠正一个偏航的决策、对齐最佳实践，都会发现自己不是在做 Code Review，而是在从零做计算机科学扫盲。沟通的信噪比低到极点，一天到晚都在解释常识。</p>
+<p>踩完这个坑，我得到一个很痛切的结论：<strong>筛选永远大于培养。</strong></p>
+<p>想在高压的商业环境里去改成年人的工作习惯和认知基线，基本是双输。放任不管，系统烂进焦油坑，把所有人一起埋了；咬牙顶上、事事阻击，最后团队氛围剑拔弩张，你变成大家眼里的「刺头」，自己也耗干心力。</p>
+<p>如果只是组员不行，那叫手脚不协调；要是直属领导也没概念，那就是指挥中枢短路。</p>
+<p>一个有工程素养的 Leader，心里有张长期演进的蓝图，哪怕短期妥协，也知道主干道在哪，绕完能回来。没有这张蓝图的领导，认知是碎片的。你费劲帮他把车头拨正了，只要需求一变、老板提一句、或者他自己灵光一闪，方向盘立刻又打歪。</p>
+<p>心理学里的「达克效应」在这里体现得很彻底：因为缺乏对应知识，他不仅做出错误决策，甚至没有能力意识到自己错了。</p>
+<p>这时候最容易踩的坑，是觉得自己能当保姆救他。<strong>大家都不是小孩子，不可能跟在他后面亦步亦趋地矫正。</strong> 你拿执行层的工资，操架构师和 CTO 的心，还额外背着说服、教育的活；偏偏你没有强制执行的权力，路线带歪了，熬夜修 Bug、背锅的是整个团队，他未必受罚。</p>
+<p>乔布斯讲过一个词叫 <strong>Bozo Explosion（笨蛋爆炸）</strong>：公司一旦容忍 B 级管理者，他就会招来 C 级员工，C 级再招 D 级，最后整个团队彻底平庸化。</p>
+<hr>
+<h2 id="四、-高层看不见还是不想看？算清个人撤退账"><a href="#四、-高层看不见还是不想看？算清个人撤退账" class="headerlink" title="四、 高层看不见还是不想看？算清个人撤退账"></a>四、 高层看不见还是不想看？算清个人撤退账</h2><p>很多人会纳闷：这么明显的混乱，高层怎么就没看见？</p>
+<p>通常就两个原因。一是「西瓜效应」——下面汇报上来的状态外面永远是绿的，切开里面全是红的。直属领导为了保位置，只会用加班和堆人手掩盖问题，绝不会主动掀盖子。二是高层的「黑盒心态」——只看功能上没上、客户签没签，觉得只要黑盒还能吐东西，再逼一逼总能熬过去。</p>
+<p>但有时候，高层不是看不见，是早就选完了。</p>
+<p>三年前受副董邀请来，本来带着「破局者」的光环。可三年下来，经历过部门总经理级别的冲突，也有过两次副董面前的公开对峙，直属领导依然稳坐泰山。事实已经摆得很清楚了：<strong>在「正确的系统架构」和「听话的直属领导」之间，高层选了后者。</strong></p>
+<p>连带发生的，是你在高层眼里的标签也被倒置了。当初「来解决问题的人」，经过三年频繁摩擦，很容易变成「固执、难管、总爱挑事的刺头」。</p>
+<p>再看自己的职业账，风险其实很大：</p>
+<ul>
+<li>认知已经看穿了问题，肉身却因为沉没成本和不甘心还留在泥沼里；</li>
+<li>三年本来该用来做技术探索、架构创新、个人跃升的精力，全耗在解释常识、修补烂摊子和无休止内耗上；</li>
+<li>手感和对优秀工程文化的敏感度，长期泡在烂环境里会悄悄退化。</li>
+</ul>
+<p>这就好比拿手术刀的医生，被丢进一个用香灰治病的部落。你痛苦，是因为还在教大家搭无菌手术室；你绝望，是因为发现酋长根本不在乎病治不治得好，只在乎大祭司能不能每天按时作法。</p>
+<p><strong>不要在盐碱地里种玫瑰。</strong> 把这三年当成一份难得的反面教材，记清烂系统怎么长出来的、差管理者长什么样，然后更新简历，去找技术一号位懂行、讲工程文化的地方。</p>
+<hr>
+<h2 id="后记"><a href="#后记" class="headerlink" title="后记"></a>后记</h2><p>软件开发是高认知密度的活。</p>
+<p><strong>持续流血的团队，缺的从来不是人头，而是工程底线。</strong> 面对一个拒绝止血、还沉醉在加班和手工报表里的组织，及时看清、果断止损，是保住自己技术审美和职业寿命的现实选择。</p>
+<hr>
+<h2 id="补充：向上沟通策略与话术参考"><a href="#补充：向上沟通策略与话术参考" class="headerlink" title="补充：向上沟通策略与话术参考"></a>补充：向上沟通策略与话术参考</h2><p>如果离开之前还打算和高层做最后一次深谈，别再走老路。先理清三条底线：</p>
+<ol>
+<li><p><strong>别再抱怨直属领导「技术不行」。</strong> 过去三年高层听够了，再讲只会变成私人恩怨。把焦点转到「部门产出失灵」和「核心人才流失」上。</p>
+</li>
+<li><p><strong>把「外部大循环」翻译成管理动作。</strong> 不要只喊架构概念，直说用客观的业务交付节点、跨部门硬卡点（如自动化流水线、PMO 红线）去倒逼研发，压缩人治的糊弄空间。</p>
+</li>
+<li><p><strong>要规则，切割考核。</strong> 直属领导赏罚不明，你如果还由他打绩效，推行倒逼动作只会被合法穿小鞋。</p>
+</li>
+</ol>
+<h3 id="沟通四步走"><a href="#沟通四步走" class="headerlink" title="沟通四步走"></a>沟通四步走</h3><p><strong>第一步：破冰与定调</strong></p>
+<blockquote>
+<p>“领导，感谢您一直以来给我的空间和机会。我知道目前研发团队的现状让大家都很头疼，但我愿意接受这个挑战。SRE 领域有句话：<strong>没有人能靠观察完美运行的系统成为专家（A system that is working perfectly teaches you nothing）</strong>。目前的系统和团队都在持续流血，这恰恰是我能发挥价值的地方。”</p>
+</blockquote>
+<p><strong>第二步：抛出诊断，宣告「内驱已死」</strong></p>
+<blockquote>
+<p>“这几年看下来，我确定了一件事：我们不能再指望这个部门靠内部觉醒来改进了。大家用手工统计报表、拿短期项目心态做长线产品，是在用战术勤奋掩盖战略混乱。好不容易把流程拉正一次，下次需求一变又会滑回老路。靠内部说教改成年人的习惯，是一场赢不了的消耗战。”</p>
+</blockquote>
+<p><strong>第三步：给出方案，外部大循环倒逼</strong></p>
+<blockquote>
+<p>“所以我接下来的思路是不再争论哪套方案更好，而是打通外部大循环，用硬性卡点倒逼里面动起来——比如把代码质量、自动化测试直接绑到最终的业务发布口上，用跨部门的客观指标验收。尽量挤压找理由阻塞流程的空间。这会是个很慢的洗牌过程，但可能是唯一能治根的方法。”</p>
+</blockquote>
+<p><strong>第四步：核心诉求，切割绩效评估</strong></p>
+<blockquote>
+<p>“要推行这套得罪人的机制，我必须向您要一个支持——绩效评估和回报机制。目前部门最大的症结是赏罚不明，干多干少、干好干坏一个样，填坑救火的吃力不讨好，真正有能力的人自然就跑了。如果我要推动外部大循环，我和核心干活的人就不能再走现有这套失灵的评价体系。希望能达成共识，考核直接挂钩里程碑和实际交付效能提升。”</p>
+</blockquote>
+<h3 id="把这次谈话当成最后一次测试"><a href="#把这次谈话当成最后一次测试" class="headerlink" title="把这次谈话当成最后一次测试"></a>把这次谈话当成最后一次测试</h3><ul>
+<li><strong>如果高层同意了</strong>（给独立考核权、支持外部倒逼）：就把这里当成改革试验田，刷一波硬核的架构重构和管理经验。</li>
+<li><strong>如果高层继续打太极</strong>（谈顾全大局、谈团结、绩效不能破例）：那就彻底坐实了前面的判断，别再投入多余感情，按撤退计划走人。</li>
+</ul>
+<hr>
+<h2 id="封面解读"><a href="#封面解读" class="headerlink" title="封面解读"></a>封面解读</h2><img src="/2026/01/07/devops-continuous-bleeding/cover.png" class="" title="困境 - 持续流血的团队状态">
+
+<ul>
+<li><strong>幽暗竹林与迷雾 &#x3D; 长期陷入停滞与混乱的团队环境。</strong> 看似枝繁叶茂、人头攒动，实则视线受阻，让人看不清方向也走不出去。</li>
+<li><strong>古装女子低头垂手而立 &#x3D; 认知清醒却被困在现场的技术人。</strong> 动作克制而无奈，没有剑拔弩张的争吵，却透着深深的消耗感与无力感。</li>
+<li><strong>头顶乌云裂开的一束斜光 &#x3D; 工程常识与短暂的清醒时刻。</strong> 光能照到她身上，却照不亮整片林子，象征单靠个人觉醒救不了整支团队。</li>
+<li><strong>脚下暗红血泊与红色电路纹路 &#x3D; 持续流血的研发系统。</strong> 看似在通电运转，底下却不断损耗着效率、质量与人心。</li>
+<li><strong>散落并半沉在血泊里的金色齿轮 &#x3D; 失灵的工程机制与流程工具。</strong> 单个零件未必没价值，但咬合不上、沉进泥沼里，就只能空转或卡死。</li>
+<li><strong>空中飘落的枯黄落叶 &#x3D; 不断消耗的时间与悄然流失的骨干。</strong> 一片片落下不起眼，积攒下来就是团队的衰败。</li>
+</ul>
+<blockquote>
+<p>一句话总结：一个人再清醒，也救不了一套脚下已经在不断流血、齿轮却怎么也咬合不上的机器。</p>
+</blockquote>
+<hr>
+<h2 id="原始素材和基础语料（人工）"><a href="#原始素材和基础语料（人工）" class="headerlink" title="原始素材和基础语料（人工）"></a>原始素材和基础语料（人工）</h2><p>一个打着产品软件开发旗号的团队里：</p>
+<ol>
+<li>当事团队连基本的软件开发思想都没有 —— 将各类前人已经通过书籍，文章，论坛等等各种方式宣讲无数次的经验和总结， 一脸天真像地重新发明一次，并且自鸣得意。</li>
+<li>所有的决策都是只顾眼前，将产品当作三两个月的项目做，技术视野狭窄；</li>
+<li>缺乏基础理论知识，每一步都是靠感觉。 导致所谓的决策，稍微具备基本软件工程和架构经验的人都莫名其妙 —— 这些出现在初入职场新人口中才能原谅的方案，你们是怎么一脸得意自认不得了的？ 这不都是诸多经典书籍里当作反例来展示的吗？。</li>
+<li>各种错误决策累加之下，行动越来越慢，还偏偏自鸣得意，认为自己工作量饱和，应该得到领导的嘉奖； 需求和项目支撑稍微加一个就闹着喊人手不足，应该给加人，自己多么多么辛苦， 这一点是有实际例子的 —— 当事人还私下表功一样把这事上报总经理，结果被好一顿训词 —— 写个文档里面告诉阅读者自己去百度下就知道了；一个团队快是个人，支持三个项目就喊着支撑不住？</li>
+<li>随时间迭代，这些不断的小决策持续累加，每一步你都要进行检核，对齐最佳实践的思路，并且从最基础开始手把手进行解释——需要花费大量的时间；让我感觉人才是最重要的，直接筛选而不是培养，否则在这种持续摩擦之后，整个产品的结构或者精疲力竭放任不管进而陷入到焦油坑中，或者咬牙顶上最终落得不注意团队同事，搞得氛围紧张，人依然是陷入心力憔悴。</li>
+<li>我这里最近有一个实际例子，你帮我补充进去。 我们团队为了追踪个人的工作效能，要求所有需求和bug上禅道，经过一段时间的实践，我们发现这帮人就是把之前的习惯搬到线上，只是现在问题没有那么容易藏了，其中一个问题就是为了做到check，我们要求需求和任务的计划以月度为周期，结果这帮人做事没有底线，不去思考拆分需求力度，而是大量创建时间跨度非常长的需求和任务，然后对于领导要求的月度统计，则是采取人工手动统计。这本应该是通过起步阶段做好需求拆分，调度好当月应该完成的程度来完成的。结果楞是给这帮货玩成这样 （我很好奇，这踏马属于自己给自己创造”工作量“吧？ ）</li>
+<li><hr>
+</li>
+<li>我感谢领导给你的机会，我也愿意接受这个挑战，人生的成就是靠解决别人解决不了的问题来获得的，没有人靠观察正确运行的系统成为专家。 </li>
+<li>这个部门已经不能指望内部变革来获得改进了，问题的症结只能靠外部的大循环的快速来逼着动，别指望内部驱动 —— 好不容易纠正了，下一次变动就又回去；</li>
+<li>所以我的最终思路是通过外部大循环的打通来倒逼着里面动起来，尽量减少他们找到理由阻塞流程的机会，这是一个很漫长的过程； </li>
+<li>我想要询问绩效评估的问题，就是如何让付出得到对应的回报，毕竟这个部门最大的问题就是部门经理赏罚不明，干多干少都一样，那些有能力的自然跑了</li>
+</ol>
+<h2 id="相关"><a href="#相关" class="headerlink" title="相关"></a>相关</h2><ol>
+<li><a href="/2025/08/09/devops-impove-development-process-team-reform/" title="研发流程改造之&quot;团队基础SOP的建立&quot;和&quot;思维误区矫正&quot;">研发流程改造之&quot;团队基础SOP的建立&quot;和&quot;思维误区矫正&quot;</a></li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author_group"><a class="post-copyright__author_img" href="/about/"><img class="post-copyright__author_img_front" src="/img/pwa/favicon.png"></a><div class="post-copyright__author_name">夫礼者Home</div><div class="post-copyright__author_desc"></div></div><div class="post-tools" id="post-tools"><div class="post-tools-left"><div id="quit-box" onclick="RemoveRewardMask()"></div><div class="post-reward"><div class="reward-button" title="赞赏作者" onclick="AddRewardMask()"><i class="solitude fa-solid fa-heart"></i>赞赏作者</div><div class="reward-main"><ul class="reward-all"><span class="reward-title">感谢您的赞赏</span><ul class="reward-group"><li class="reward-item"><a href="/images/wxpay.jpg"><img class="post-qr-code-img nolazyload" src="/images/wxpay.jpg" alt="微信" style="border-color: var(--efu-green)"></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="/images/alipay.jpg"><img class="post-qr-code-img nolazyload" src="/images/alipay.jpg" alt="支付宝" style="border-color: var(--efu-blue)"></a><div class="post-qr-code-desc">支付宝</div></li></ul><a class="reward-main-btn" href="/about/"><div class="reward-text">赞赏名单</div><div class="reward-dec">由于您的支持，我才能够实现写作的价值。</div></a></ul></div></div><script>function RemoveRewardMask() {
+    let rewardMainElements = document.querySelectorAll(".reward-main");
+    let quitBoxElement = document.querySelector("#quit-box");
+
+    rewardMainElements.forEach(element => {
+        element.style.display = "none";
+    });
+
+    if (quitBoxElement) {
+        quitBoxElement.style.display = "none";
+    }
+}
+
+function AddRewardMask() {
+    let rewardMainElements = document.querySelectorAll(".reward-main");
+    let quitBoxElement = document.querySelector("#quit-box");
+
+    rewardMainElements.forEach(element => {
+        element.style.display = "flex";
+    });
+
+    if (quitBoxElement) {
+        quitBoxElement.style.display = "flex";
+    }
+}</script></div></div><div class="post-copyright__notice"><span class="post-copyright-info">本文是原创文章，采用<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh">CC BY-NC-SA 4.0</a>协议，完整转载请注明来自<a href="/">夫礼者Home</a></span></div></div><div class="post-tools-right"><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Technical-team/"><span class="tags-punctuation"><i class="solitude fa-solid fa-hashtag"></i>Technical team<span class="tagsPageCount">5</span></span></a><a class="post-meta__tags" href="/tags/devops/"><span class="tags-punctuation"><i class="solitude fa-solid fa-hashtag"></i>devops<span class="tagsPageCount">19</span></span></a></div></div></div><nav class="needEndHide pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/01/07/devops-bottom-up-recognize-reality-2/"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">自下而上的团队改进 - 认清现实2</div></div></a></div><div class="next-post pull-right"><a href="/2025/11/10/ruankao-xtfxs2/"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">软考202511-系统分析师-Again</div></div></a></div></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="card-content"><div class="card-info-bg-top"><div class="is-center"><div class="author-info__top-group"><div class="author-info__sayhi" id="author-info__sayhi" onclick="sco.changeSayHelloText()">sayhello.morning</div></div></div></div><a class="card-info-avatar" href="/about/" title="头像"><div class="avatar-img"><img src="/images/sicp_cover_english.jpg" alt="头像"></div></a><div class="card-info__desc_group"><div class="author-info__name">夫礼者</div><div class="author-info__desc"></div><div class="card-info__data is-center"><a href="/archives/" title="累计文章数:190"><div class="length-num">190</div><div class="headline">文章</div></a><a href="/tags/" title="标签总数:193"><div class="length-num">193</div><div class="headline">标签</div></a><a href="/categories/" title="分类总数:39"><div class="length-num">39</div><div class="headline">分类</div></a></div><div class="card-info-social-icons is-center"><a class="social-icon" target="_blank" rel="noopener" href="https://github.com/fulizhe" title="Github"><i class="solitude  fab fa-github"></i></a><a class="social-icon" target="_blank" rel="noopener" href="https://gitee.com/lqzkcx3" title="Gitee"><i class="solitude  fab fa-git"></i></a><a class="social-icon" target="_blank" rel="noopener" href="https://www.zhihu.com/people/tao-luo-73" title="Zhihu"><i class="solitude  fab fa-zhihu"></i></a><a class="social-icon" target="_blank" rel="noopener" href="https://blog.csdn.net/lqzkcx3" title="CSDN"><i class="solitude  fab fa-bilibili"></i></a><a class="social-icon" target="_blank" rel="noopener" href="https://www.jianshu.com/u/cd3dd432fd00" title="jianshu"><i class="solitude  fab fa-node-js"></i></a><a class="social-icon" href="https://fulizhe.github.io/curriculumVitae" title="aboutMe"><i class="solitude  fas fa-address-card"></i></a></div></div></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="solitude fa-solid fa-bars"></i><span>文章目录</span></div><div class="toc-content" id="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E6%96%87%E6%80%BB%E7%BB%93%EF%BC%88%E7%82%B9%E5%87%BB%E5%B1%95%E5%BC%80%EF%BC%89"><span class="toc-text">本文总结（点击展开）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%9D%E7%BB%B4%E5%AF%BC%E5%9B%BE%EF%BC%88%E7%82%B9%E5%87%BB%E5%B1%95%E5%BC%80%EF%BC%89"><span class="toc-text">思维导图（点击展开）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E8%A8%80"><span class="toc-text">前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81-%E6%8B%BF%E4%BA%A7%E5%93%81%E5%BD%93%E9%A1%B9%E7%9B%AE%E5%81%9A%EF%BC%8C%E6%96%B9%E8%BD%AE%E5%AD%90%E8%B6%8A%E9%80%A0%E8%B6%8A%E6%85%A2"><span class="toc-text">一、 拿产品当项目做，方轮子越造越慢</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81-%E7%A6%85%E9%81%93%E9%83%BD%E4%B8%8A%E4%BA%86%EF%BC%8C%E8%BF%98%E6%98%AF%E7%8E%A9%E5%87%BA%E4%BA%86%E2%80%9C%E4%BC%AA%E5%B7%A5%E4%BD%9C%E9%87%8F%E2%80%9D"><span class="toc-text">二、 禅道都上了，还是玩出了“伪工作量”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81-%E7%AD%9B%E9%80%89%E5%A4%A7%E4%BA%8E%E5%9F%B9%E5%85%BB%EF%BC%8C%E5%88%AB%E5%8E%BB%E7%BB%99%E5%A4%96%E8%A1%8C%E9%A2%86%E5%AF%BC%E5%BD%93%E4%BF%9D%E5%A7%86"><span class="toc-text">三、 筛选大于培养，别去给外行领导当保姆</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81-%E9%AB%98%E5%B1%82%E7%9C%8B%E4%B8%8D%E8%A7%81%E8%BF%98%E6%98%AF%E4%B8%8D%E6%83%B3%E7%9C%8B%EF%BC%9F%E7%AE%97%E6%B8%85%E4%B8%AA%E4%BA%BA%E6%92%A4%E9%80%80%E8%B4%A6"><span class="toc-text">四、 高层看不见还是不想看？算清个人撤退账</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E8%AE%B0"><span class="toc-text">后记</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%A5%E5%85%85%EF%BC%9A%E5%90%91%E4%B8%8A%E6%B2%9F%E9%80%9A%E7%AD%96%E7%95%A5%E4%B8%8E%E8%AF%9D%E6%9C%AF%E5%8F%82%E8%80%83"><span class="toc-text">补充：向上沟通策略与话术参考</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B2%9F%E9%80%9A%E5%9B%9B%E6%AD%A5%E8%B5%B0"><span class="toc-text">沟通四步走</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%8A%E8%BF%99%E6%AC%A1%E8%B0%88%E8%AF%9D%E5%BD%93%E6%88%90%E6%9C%80%E5%90%8E%E4%B8%80%E6%AC%A1%E6%B5%8B%E8%AF%95"><span class="toc-text">把这次谈话当成最后一次测试</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%81%E9%9D%A2%E8%A7%A3%E8%AF%BB"><span class="toc-text">封面解读</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E5%A7%8B%E7%B4%A0%E6%9D%90%E5%92%8C%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%96%99%EF%BC%88%E4%BA%BA%E5%B7%A5%EF%BC%89"><span class="toc-text">原始素材和基础语料（人工）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3"><span class="toc-text">相关</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="solitude fa-solid fa-map"></i><span>最近发布</span></div><div class="aside-list"><a class="aside-list-item" href="/2026/12/31/devops-squeeze-is-not-cleanup/" title="混日子的好时光没了，但清场不会自动发生"><div class="thumbnail"><img alt="混日子的好时光没了，但清场不会自动发生" src="/2026/12/31/devops-squeeze-is-not-cleanup/cover.png"></div><div class="content"><span class="title" href="/2026/12/31/devops-squeeze-is-not-cleanup/" title="混日子的好时光没了，但清场不会自动发生">混日子的好时光没了，但清场不会自动发生</span><span class="article-recent_post_categories" href="/2026/12/31/devops-squeeze-is-not-cleanup/">随笔与思考</span></div></a><a class="aside-list-item" href="/2026/12/30/ai-segmented-info-flow-and-hard-landing/" title="信息流被截成一段一段，AI 接不进来，裁员就只能“硬着陆”"><div class="thumbnail"><img alt="信息流被截成一段一段，AI 接不进来，裁员就只能“硬着陆”" src="/2026/12/30/ai-segmented-info-flow-and-hard-landing/cover.png"></div><div class="content"><span class="title" href="/2026/12/30/ai-segmented-info-flow-and-hard-landing/" title="信息流被截成一段一段，AI 接不进来，裁员就只能“硬着陆”">信息流被截成一段一段，AI 接不进来，裁员就只能“硬着陆”</span><span class="article-recent_post_categories" href="/2026/12/30/ai-segmented-info-flow-and-hard-landing/">随笔与思考</span></div></a><a class="aside-list-item" href="/2026/12/29/think-self-important-waiting-for-conditions/" title="内心自命不凡，动手却要别人把条件铺好"><div class="thumbnail"><img alt="内心自命不凡，动手却要别人把条件铺好" src="/2026/12/29/think-self-important-waiting-for-conditions/cover.png"></div><div class="content"><span class="title" href="/2026/12/29/think-self-important-waiting-for-conditions/" title="内心自命不凡，动手却要别人把条件铺好">内心自命不凡，动手却要别人把条件铺好</span><span class="article-recent_post_categories" href="/2026/12/29/think-self-important-waiting-for-conditions/">随笔与思考</span></div></a><a class="aside-list-item" href="/2026/12/27/ai-agent-without-info-flow/" title="信息流断在嘴上，Agent 就只能当搜索引擎"><div class="thumbnail"><img alt="信息流断在嘴上，Agent 就只能当搜索引擎" src="/2026/12/27/ai-agent-without-info-flow/cover.png"></div><div class="content"><span class="title" href="/2026/12/27/ai-agent-without-info-flow/" title="信息流断在嘴上，Agent 就只能当搜索引擎">信息流断在嘴上，Agent 就只能当搜索引擎</span><span class="article-recent_post_categories" href="/2026/12/27/ai-agent-without-info-flow/">随笔与思考</span></div></a><a class="aside-list-item" href="/2026/12/25/devops-from-five-to-one-icebreaking/" title="从 65 项砍到 5 项，还是太多了：跨部门破冰的最后一刀"><div class="thumbnail"><img alt="从 65 项砍到 5 项，还是太多了：跨部门破冰的最后一刀" src="/2026/12/25/devops-from-five-to-one-icebreaking/cover.png"></div><div class="content"><span class="title" href="/2026/12/25/devops-from-five-to-one-icebreaking/" title="从 65 项砍到 5 项，还是太多了：跨部门破冰的最后一刀">从 65 项砍到 5 项，还是太多了：跨部门破冰的最后一刀</span><span class="article-recent_post_categories" href="/2026/12/25/devops-from-five-to-one-icebreaking/">随笔与思考</span></div></a></div></div></div></div></main><footer id="footer"><div id="footer-bar"><div class="footer-bar-links"><div class="footer-bar-left"><div class="copyright">© 2023 - 2026 By&nbsp;<a class="footer-bar-link" href="/"><img class="author-avatar" src="/img/pwa/favicon.png">夫礼者</a></div></div><div class="footer-bar-right"><a class="footer-bar-link" target="_blank" rel="noopener" href="https://github.com/everfu/hexo-theme-solitude" alt="Theme">Theme</a></div></div></div></footer></div><!-- right_menu--><!-- inject body--><div><script src="/js/utils.js?v=2.1.13"></script><script src="/js/main.js?v=2.1.13"></script><script src="/js/third_party/waterfall.min.js?v=2.1.13"></script><script src="https://fastly.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js"></script><script src="https://fastly.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js"></script><script src="/js/tw_cn.js?v=2.1.13"></script><script src="https://fastly.jsdelivr.net/npm/node-snackbar@0.1.16/dist/snackbar.min.js"></script><script>window.paceOptions = {
+  restartOnPushState: false
+}
+
+utils.addGlobalFn('pjaxSend', () => {
+  Pace.restart()
+}, 'pace_restart')
+</script><script src="https://fastly.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><div class="js-pjax"><script>mermaid.run();</script></div></div><!-- pjax--><script>const pjax = new Pjax({
+    elements: 'a:not([target="_blank"])',
+    selectors: ["title","#body-wrap","#site-config","meta[name=\"description\"]",".js-pjax","meta[property^=\"og:\"]","#config-diff",".rs_show",".rs_hide"],
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+})
+
+document.querySelectorAll('script[data-pjax]').forEach(item => {
+    const newScript = document.createElement('script')
+    const content = item.text || item.textContent || item.innerHTML || ""
+    Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+    newScript.appendChild(document.createTextNode(content))
+    item.parentNode.replaceChild(newScript, item)
+})
+
+document.addEventListener('pjax:complete', () => {
+    window.refreshFn()
+
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+        const newScript = document.createElement('script')
+        const content = item.text || item.textContent || item.innerHTML || ""
+        Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+        newScript.appendChild(document.createTextNode(content))
+        item.parentNode.replaceChild(newScript, item)
+    })
+
+    GLOBAL_CONFIG.islazyload && window.lazyLoadInstance.update()
+
+})
+
+document.addEventListener('pjax:error', (e) => {
+    if (e.request.status === 404) {
+        pjax.loadUrl('/404.html')
+    }
+})</script><!-- google adsense--><!-- search--><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><button class="search-close-button"><i class="solitude fa-solid fa-xmark"></i></button></nav><div class="search-wrap"><div class="search-box"><input class="search-box-input" id="search-input" type="text" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="输入关键词快速查找"></div><div id="search-results"><div id="search-hits"></div></div><div id="search-pagination"></div><div id="search-tips"></div></div></div><div id="search-mask"></div></div><script src="/js/search/local.js?v=2.1.13"></script><!-- Tianli-Talk--><!-- music--></body></html>
+        <script>
+            const posts = ["2026/12/31/devops-squeeze-is-not-cleanup/","2026/12/30/ai-segmented-info-flow-and-hard-landing/","2026/12/29/think-self-important-waiting-for-conditions/","2026/12/27/ai-agent-without-info-flow/","2026/12/25/devops-from-five-to-one-icebreaking/","2026/12/24/devops-30-minutes-to-owner/","2026/12/23/ai-farther-from-customer-first-out/","2026/12/13/devops-local-reproduction-blame-game/","2026/12/08/devops-one-update-fixes-it/","2026/11/28/think-energy-is-the-remainder/","2026/11/25/think-connect-the-loops/","2026/11/22/ai-curiosity-outlives-carbon/","2026/11/22/cycling-to-sams-club/","2026/11/21/devops-price-tag-from-peak/","2026/11/19/devops-no-conclusion-needed/","2026/11/17/devops-spindle-to-dumbbell/","2026/11/14/devops-duty-boundary-first/","2026/11/12/think-career-is-still-yours/","2026/11/10/devops-not-the-first-day/","2026/11/08/devops-observability-spillover/","2026/11/07/cycling-canglongdao/","2026/11/05/devops-two-readings-of-lend-a-hand/","2026/11/05/devops-more-people-slower/","2026/10/31/cycling-yezhihu-loop/","2026/10/30/devops-cost-flows-downstream/","2026/10/25/cycling-east-lake-greenway/","2026/10/24/ruankao-xxcljsy/","2026/10/21/devops-where-the-light-goes-first/","2026/10/21/devops-make-the-problem-exist/","2026/10/18/devops-four-years-playbook/","2026/10/18/devops-four-years-in-retrospect/","2026/10/16/devops-dont-ask-where-the-grind-comes-from/","2026/10/14/devops-they-dont-care-so-why-should-i/","2026/10/13/think-whats-the-rush/","2026/10/09/devops-minimal-monitoring-manifesto/","2026/10/05/think-shorten-the-feedback-loop/","2026/10/05/devops-fast-feedback-has-two-axes/","2026/10/02/devops-friction-reduction-engineering/","2026/10/02/devops-falsify-not-accuse/","2026/09/30/devops-ask-efficiency-he-answers-overtime/","2026/09/29/devops-muddy-space-has-no-shelter/","2026/09/25/devops-honing-veto-into-design/","2026/09/23/devops-negative-return-of-fire-prevention/","2026/09/22/devops-the-cut-that-needs-no-approval/","2026/09/22/devops-who-owns-the-trigger/","2026/09/22/devops-mttc-response-speed-over-change/","2026/09/20/devops-borrow-upward-leverage/","2026/09/18/devops-requirement-before-language/","2026/09/18/devops-from-armor-to-qualification-line/","2026/09/16/ai-three-questions-before-new-domain/","2026/09/13/devops-ledger-blindness/","2026/09/11/devops-three-causes-of-inaction/","2026/09/10/devops-three-writes-one-truth/","2026/09/02/devops-compressing-gray-space-with-data/","2026/09/01/book-legacy-code-second-life/","2026/08/30/think-forty-loops/","2026/08/28/think-laziness-conservation-law/","2026/08/27/devops-i18n-requirement-exposes-boundary-vacuum/","2026/08/25/devops-just-ask-me/","2026/08/22/think-stay-on-the-right-road-alone/","2026/08/20/devops-attack-surface-reverse-war/","2026/08/19/devops-refuse-to-converge/","2026/08/18/devops-shift-left-role-reversal/","2026/08/17/devops-fragility-as-armor/","2026/08/14/think-forty-mini-habits/","2026/08/10/devops-demo-is-the-only-standard/","2026/08/09/think-their-depth-is-just-entry-level/","2026/08/07/think-ai-is-a-gun-not-an-alibi/","2026/08/06/devops-survive-without-power/","2026/08/03/devops-adverse-selection-platform/","2026/08/02/devops-customer-as-whetstone/","2026/08/02/book-sdd-in-action/","2026/07/29/think-from-consumer-to-investor/","2026/07/25/devops-boundary-erosion-and-managerial-rent-seeking/","2026/07/23/devops-tyranny-of-one-sixth/","2026/07/23/devops-letting-go-of-the-savior-complex-in-devops/","2026/07/20/devops-when-arsonists-team-up/","2026/07/19/think-forty-self-rescue/","2026/07/18/think-forty-downclock/","2026/07/15/ai-grok45-fast-cursor-traps/","2026/07/14/ai-jenkins_retro_report/","2026/07/13/think-value-in-future-not-past/","2026/07/09/devops-the-thought-closed-loop-of-overtime-martyrs/","2026/07/05/think-cognitive-compound-interest/","2026/07/04/think-experience-breeds-composure/","2026/07/02/devops-the-label-of-public-enemy/","2026/07/01/devops-top-down-reform-and-multiplicative-quality-model/","2026/06/30/think-ai-making-us-shallow/","2026/06/28/ai-agency-filtering-in-ai-era/","2026/06/24/devops-solving-problems-as-close-to-the-source-as-possible/","2026/06/23/devops-the-illusion-of-done-in-local-build/","2026/06/22/devops-how-to-implement-p1-test-gates-in-multi-language-teams/","2026/06/22/think-the-fragility-of-success-and-upward-management/","2026/06/21/devops-how-to-survive-in-a-highly-mediocre-organization/","2026/06/21/devops-how-to-deal-with-incompetent-teams-at-work/","2026/06/19/devops-performance-tuning-as-a-guessing-game/","2026/06/19/ai-jevons-paradox-in-ai-era/","2026/06/17/devops-instant-karma-of-high-frequency-testing/","2026/06/17/think-why-we-still-have-jobs-in-ai-era/","2026/06/17/devops-responsibility-diffusion-in-cross-team-dev/","2026/06/16/think-feedback-loop-and-monopoly-of-interpretation/","2026/06/15/think-workplace-attribution-bias/","2026/06/14/ai-ai-mirror-and-cognitive-laziness/","2026/06/12/devops-the-auditor-role-in-software-architecture/","2026/06/11/think-illusion-of-persuasion/","2026/06/11/devops-technical-bureaucracy-and-benefactor-illusion/","2026/06/11/devops-shift-left-testing-and-quality-gates/","2026/06/11/devops-strategic-patience-in-refactoring/","2026/06/11/think-constraints-and-creativity/","2026/06/10/devops-fake-automation-and-human-api/","2026/06/10/devops-knowledge-sink-vs-individual-blackbox/","2026/06/10/devops-reform-without-firing-and-malicious-compliance/","2026/06/10/devops-yak-shaving-and-pseudo-extensibility/","2026/06/09/devops-illusion-of-hard-work-in-management/","2026/06/09/devops-solve-the-person-who-raised-the-problem/","2026/06/08/devops-reject-technical-giant-baby/","2026/06/07/devops-product-vs-project-mindset/","2026/06/07/devops-breaking-developer-arrogance/","2026/06/07/devops-software-engineering-and-shit-mountain/","2026/06/06/think-reading-as-an-anchor/","2026/06/06/think-career-antifragility/","2026/06/03/devops-illusion-of-tech-moat-and-non-management/","2026/05/27/ai-driven-dev-and-code-devaluation/","2026/05/23/ruankao-xtjls/","2026/05/21/ai-evolution-in-ai-era/","2026/05/13/devops-hidden-costs-of-kpi-driven/","2026/05/11/devops-the-illusion-of-tech-management/","2026/05/11/think-defy-the-destiny/","2026/05/08/devops-trust-and-glue-work-in-management/","2026/05/08/think-money-has-clear-criteria2/","2026/05/04/think-mastering-the-right-of-interpretation/","2026/05/01/devops-Criteria-for-technical-decision-making/","2026/04/29/devops-cognitive-load-and-feedback-loops/","2026/04/29/devops-reject-works-on-my-machine/","2026/04/28/devops-from-heroism-to-system-observability/","2026/04/27/think-redundancy-design-in-daily-life/","2026/04/27/devops-optimization-startup/","2026/04/25/think-from-0-to-1-residual-advantage/","2026/04/23/devops-refactor-process/","2026/04/23/ai-efficiency-and-survival-strategy/","2026/03/26/devops-skywalking-local/","2026/03/24/devops-observability-is-efficiency/","2026/03/10/think-openclaw-i-see/","2026/03/06/think-ai-The-end-of-apprenticeship/","2026/03/03/think-why-procrastination/","2026/02/02/think-money-has-clear-criteria/","2026/01/18/book-why-donot-student-like-school/","2026/01/07/devops-bottom-up-recognize-reality-2/","2026/01/07/devops-continuous-bleeding/","2025/11/10/ruankao-xtfxs2/","2025/10/01/think-the-essence-of-implement-ultimate-idea/","2025/08/18/AI-The-comprehensive-implementation-in-the-initial-stage-in-company/","2025/08/17/35-grap-the-initiative-of-life/","2025/08/15/devops-promote-the-progress-of-docker/","2025/08/09/devops-impove-development-process-team-reform/","2025/08/04/think-why-still-working-hard/","2025/08/04/think-how-to-find-your-career/","2025/07/31/devops-why-we-need-focusing-on-observability/","2025/06/22/book-ting-habits/","2025/06/20/think-value-anchor-point/","2025/06/04/devops-observability/","2025/06/03/devops-operation-upgrade/","2025/06/01/book-nexus/","2025/05/31/devops-bottom-up-recognize-reality/","2025/05/30/devops-transformation-with-bottom-up-in-a-obstinate-team/","2025/05/27/ruankao-xtfxs/","2025/03/21/35-why-do-i-firmly-believe-i-will-succeed/","2025/03/14/Technical-team-face-to-Technical-Debt/","2025/03/05/35-basic/","2025/03/03/tsitt-The-Road-to-Breaking-through-Operations-and-Maintenance/","2025/03/02/ai-the-benefit-of-meta-knowledge/","2025/02/27/how-to-break-in-the-era-of-ai-for-company/","2025/02/24/35-I-was-too-extreme/","2025/02/22/35-how-to-check-if-someone-is-worth-following/","2025/02/21/tip-cursor-refill-for-free/","2025/02/12/ai-The-double-edged-sword-of-creative-equality/","2025/02/12/ai-human-win/","2025/02/07/what-mean-when-we-say-ai-assisted-process-transformation/","2025/02/04/deepseek-r1-i-observe-to/","2025/01/17/social-experiment-by-ai/","2025/01/12/think-in-ai-era/","2025/01/09/the-skill-need-to-pratice-in-ai-era-as-programmer/","2025/01/07/cursor-i-think-to/","2025/01/05/2024-year-end-summary/","2024/12/12/《一本小小的红色写作书》读后感/","2024/12/12/《自学是门手艺》读后感/","2024/12/12/典型小散的投资生涯总结2018-2024/","2024/03/20/self_past_twentyYears/","2024/03/11/hexo-tip-tags/","2024/03/10/hello-world/"];
+            function toRandomPost() {
+                const randomPost = posts[Math.floor(Math.random() * posts.length)];
+                pjax.loadUrl(GLOBAL_CONFIG.root + randomPost);
+            }
+        </script>
